@@ -10,7 +10,7 @@ so the surface that touches secrets is small and auditable.
 ## Install
 
 ```sh
-npm install @bounded-systems/auth @bounded-systems/env
+npx jsr add @bounded-systems/auth @bounded-systems/env
 ```
 
 ## Usage
