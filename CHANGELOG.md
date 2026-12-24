@@ -1,5 +1,12 @@
 # @bounded-systems/auth
 
+## 0.2.1
+
+### Patch Changes
+
+- 66bf69e, c5bc765: Document the full public API. No code change.
+- c5bc765: Pin `@bounded-systems/env` to `^0.2.0`.
+
 ## 0.2.0
 
 ### Minor Changes
