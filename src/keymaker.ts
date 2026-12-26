@@ -68,7 +68,7 @@ export interface ScopedCredential {
 
 /** A request to mint a credential: how long it lives (+ an optional explicit id). */
 export interface CredentialGrant {
-  /** How long the minted credential lives, in ms. */
+  /** How long the minted credential lives, in ms: a finite number above 0. */
   ttlMs: number;
   /** An explicit (non-secret) key id; otherwise generated. */
   keyId?: string | undefined;
@@ -76,7 +76,7 @@ export interface CredentialGrant {
 
 /** The broker: mints least-authority, expiring credentials from a held root token. */
 export interface CredentialKeymaker {
-  /** Mint a new {@link ScopedCredential} for `grant`. */
+  /** Mint a new {@link ScopedCredential} for `grant`; throws a RangeError when `ttlMs` gives no finite expiry in the future. */
   mint(grant: CredentialGrant): ScopedCredential;
 }
 
@@ -108,6 +108,10 @@ export function createServiceKeymaker(
     mint(grant: CredentialGrant): ScopedCredential {
       const mintedAt = now();
       const expiresAt = mintedAt + grant.ttlMs;
+      // Number.isFinite also refuses text, which `+` would join instead of add.
+      if (!Number.isFinite(expiresAt) || !(grant.ttlMs > 0)) {
+        throw new RangeError("ttlMs must be a finite number of ms above 0");
+      }
       const keyId = grant.keyId ?? opts.genKeyId?.(mintedAt) ?? `${service}-k${++seq}-${mintedAt}`;
       return {
         keyId,
