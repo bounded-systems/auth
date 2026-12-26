@@ -63,4 +63,17 @@ describe("createServiceKeymaker", () => {
     const def = createServiceKeymaker("slack", { env: ENV, now: () => 7 });
     expect(def.mint({ ttlMs: 1 }).keyId).toContain("slack-");
   });
+
+  test.each([[Number.NaN], [Number.POSITIVE_INFINITY], [0], [-1], [undefined], ["1000"]])(
+    "mint refuses a ttlMs of %p",
+    (ttlMs) => {
+      const km = createServiceKeymaker("slack", { env: ENV, now: () => 0 });
+      expect(() => km.mint({ ttlMs: ttlMs as number })).toThrow(RangeError);
+    },
+  );
+
+  test("mint takes a fraction of a millisecond", () => {
+    const km = createServiceKeymaker("slack", { env: ENV, now: () => 0 });
+    expect(km.mint({ ttlMs: 0.5 }).expiresAt).toBe(0.5);
+  });
 });
