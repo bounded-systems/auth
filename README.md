@@ -19,7 +19,7 @@ npx jsr add @bounded-systems/auth @bounded-systems/env
 import { authToken, requireAuthToken, type AuthService } from "@bounded-systems/auth";
 
 const gh = requireAuthToken("github");   // throws if unresolved
-const notion = authToken("notion");      // string | undefined
+const notion = authToken("notion");      // string | null
 ```
 
 ## Design
